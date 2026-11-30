@@ -10,7 +10,7 @@ It sits on the results page next to the rule-based score. The rule-based score c
 
 | Item | Detail |
 |---|---|
-| Plant records | 528,839 iNaturalist observations since 1950: 291,969 wild (research grade) and 236,870 planted ones, counted only when other users agree with the identification (`captive=true, identifications=most_agree`) |
+| Plant records | 528,839 iNaturalist observations since 1950: 297,299 wild (research grade) and 231,567 planted ones, counted only when other users agree with the identification (`captive=true, identifications=most_agree`) |
 | Plants | 398 distinct scientific names in `plant_scientific_names.csv`, of which 397 matched an iNaturalist taxon and 372 were modelled, covering 417 of the 427 catalog plants (the 10 generic entries such as "Ornamental Palm" have no scientific name and are not judged) |
 | Climate | WorldClim 2.1 normals (1970–2000) at 10 arc-minutes (~18 km): annual mean temperature, temperature seasonality, warmest-month maximum, coldest-month minimum |
 | Training grid | 53,991 land cells that contain at least one record |
@@ -53,7 +53,7 @@ Background (non-presence) cells are places where *other catalog plants* were rec
 
 All numbers are computed by `train_ml_judge.py` and stored in `ml_judge_card.json` (with a per-plant table); none are typed in by hand. A wild-records-only, 7-variable version scored higher (combined AUC 0.861) but answered the wrong question for irrigated landscapes, as explained above.
 
-The earlier model, trained on 173 landscape plants only, scored 0.803 combined. Doubling the catalog to 372 taxa - mostly crops - did not cost accuracy.
+The earlier model, trained on 173 landscape plants only, scored 0.803 combined. More than doubling the catalog to 372 taxa — mostly crops — did not cost accuracy.
 
 ## Limitations (also shown in the app)
 
@@ -88,8 +88,8 @@ The earlier model, trained on 173 landscape plants only, scored 0.803 combined. 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r ml\requirements-train.txt
-.\.venv\Scripts\python.exe ml\build_training_data.py     # ~1 hour: iNaturalist allows ~60 requests/minute; resumes if interrupted
-.\.venv\Scripts\python.exe ml\train_ml_judge.py          # ~3 minutes
+.\.venv\Scripts\python.exe ml\build_training_data.py     # 1-2 hours on a first run; iNaturalist allows ~60 requests/minute, and it resumes if interrupted
+.\.venv\Scripts\python.exe ml\train_ml_judge.py          # ~10 minutes (five cross-validation folds)
 .\.venv\Scripts\python.exe ml\update_database.py
 ```
 

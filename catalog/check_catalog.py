@@ -62,8 +62,8 @@ def main() -> None:
             problems += 1
 
     groups = dict(conn.execute(
-        "SELECT group_ar, COUNT(*) FROM plant_use_categories uc "
-        "LEFT JOIN plants p ON p.use_category_ar = uc.name_ar GROUP BY group_ar"
+        "SELECT uc.group_ar, COUNT(p.id) FROM plant_use_categories uc "
+        "LEFT JOIN plants p ON p.use_category_ar = uc.name_ar GROUP BY uc.group_ar"
     ).fetchall())
     print(f"\n  {len(rows)} crops in the CSV | plants per group: {groups}")
     print(f"  problems: {problems}")

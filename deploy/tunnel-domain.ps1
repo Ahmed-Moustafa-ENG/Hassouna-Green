@@ -35,8 +35,6 @@ if (-not (Test-Path (Join-Path $cfDir "config.yml"))) {
 
 	# 2. create the tunnel and read its id
 	& $cf tunnel create $tunnel
-	$id = (Get-Content (Join-Path $cfDir "*.json") -ErrorAction SilentlyContinue |
-		Select-String -Pattern "" -ErrorAction SilentlyContinue)
 	$idFile = Get-ChildItem $cfDir -Filter "*.json" | Select-Object -First 1
 	if (-not $idFile) { throw "The tunnel was created but its credentials file was not found." }
 	$tunnelId = (Get-Content $idFile.FullName -Raw | ConvertFrom-Json).TunnelID

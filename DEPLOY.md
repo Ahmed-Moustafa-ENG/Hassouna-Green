@@ -4,7 +4,7 @@ No Streamlit Community Cloud. No Vercel. No hosting platform that runs
 somebody else's application: the app runs in a container on a machine you
 control, and Caddy gives it HTTPS on a domain you own.
 
-**This guide uses your domain: `hassounaGreen-eg.com`.**
+**This guide uses your domain: `hassounagreen-eg.com`.**
 
 ```
 visitor ──https://hassounagreen-eg.com──▶ Caddy (your server) ──▶ app container
@@ -121,7 +121,7 @@ prints something like:
 ```
 Your app is online at:
 
-https://pregnancy-medications-developmental-biol.trycloudflare.com
+https://some-random-words.trycloudflare.com
 ```
 
 That address works for anybody, from anywhere, over HTTPS, with no account

@@ -384,7 +384,6 @@ def label_use(use, lang):
 
 
 def label_crop_type(crop_type, lang):
-    """The display name of a crop group, in the active language."""
     if not crop_type or (isinstance(crop_type, float) and pd.isna(crop_type)):
         return ""
     pair = TRANSLATIONS[lang]["crop_types"].get(str(crop_type))
@@ -1066,13 +1065,7 @@ def T_month_name(lang, month):
 
 # PART 5 — TRANSPARENT RULE-BASED SCORING
 def soil_fit_for(row, soil_type):
-    """How well the soil of the site suits one plant.
-
-    A plant that lists the soil of the site (or accepts any soil) fits it
-    completely. A crop that tolerates the soil but does not prefer it fits it
-    well, because it is grown in a bed prepared for it. Any other plant fits it
-    only partly.
-    """
+    """How well the soil of the site suits one plant."""
     soils = row["soil"]
     if isinstance(soils, str):
         soils = [soils]
@@ -1138,9 +1131,8 @@ def recommend_plants(df, water_budget, soil_type, temp_avg, top_n=8):
         if isinstance(soils, str):
             soils = [soils]
         soil_ok = ("any" in soils) or any(s in valid for s in soils)
-        # An edible crop is normally grown in a bed prepared for it, so it is
-        # offered on the other soils of the site as well. A crop that is marked
-        # as strict needs the soil it is listed with.
+        # A crop is grown in a bed prepared for it, so the site's other soils
+        # are offered too.
         if not soil_ok and row.get("crop_type") and not row.get("soil_strict"):
             soil_ok = True
         if (
@@ -1149,9 +1141,7 @@ def recommend_plants(df, water_budget, soil_type, temp_avg, top_n=8):
             soil_ok
         ):
             score = row['beauty'] * (4 - row['water']) + row.get('co2', 10) / 10
-            # A crop that prefers the soil of the site is the better choice. The
-            # landscape plants are already filtered by the soil rules, so this
-            # only applies to the crops, whose preferred soils are a hint.
+            # A crop that prefers the soil of the site ranks higher.
             if row.get("crop_type") and soil_type in soils:
                 score += 1.5
             results.append({**row.to_dict(), 'rec_score': score})
@@ -1190,17 +1180,12 @@ def recommend_plants(df, water_budget, soil_type, temp_avg, top_n=8):
             .reset_index(drop=True))
 
 
-# The plant filter offers the three groups of the catalog and, below them, the
-# individual use categories.
+# The filter offers the three groups of the catalog, then the use categories.
 FILTER_ALL = "all"
 
 
 def filter_options(catalog, lang):
-    """Options of the plant filter: (key, label) pairs, in display order.
-
-    A use category whose name is the same as a group (the vegetable and the
-    fruit category) is not repeated, because the group already covers it.
-    """
+    """(key, label) pairs for the plant filter, in display order."""
     T = TRANSLATIONS[lang]
     options = [(FILTER_ALL, T["all_types"])]
     group_labels = set()
@@ -1218,7 +1203,6 @@ def filter_options(catalog, lang):
 
 
 def filter_catalog(catalog, key):
-    """The part of the catalog the filter selects."""
     if key == FILTER_ALL:
         return catalog
     kind, _, value = key.partition(":")
@@ -1228,7 +1212,6 @@ def filter_catalog(catalog, key):
 
 
 def selection_size(key):
-    """How many plants a selection aims for on the map."""
     if key.startswith("group:"):
         return {"vegetable": 12, "fruit": 10}.get(key.split(":", 1)[1], 8)
     return 8
@@ -1328,7 +1311,7 @@ def generate_layout(plants_df, area_w, area_h, gov, region, season_str, lang="ar
     }
 
     # مواضع موزعة على الأرض، خارج الممر المركزي. The first eight are the
-    # original landscape positions; the rest let a garden of crops fill the plot.
+    # landscape positions, the rest fill a garden of crops.
     positions = [
         (0.12, 0.80), (0.50, 0.83), (0.88, 0.80),
         (0.12, 0.22), (0.50, 0.18), (0.88, 0.22),
@@ -1440,12 +1423,6 @@ WEEKS_PER_MONTH = 365.25 / 12 / 7   # ≈ 4.35
 
 
 def estimated_landscape_kc(plant):
-    """Return the provisional Kc assigned to one catalog plant.
-
-    An edible crop carries its own coefficient in ``crop_details``, because a
-    tomato bed and a fruit tree use very different amounts of water. Everything
-    else falls back to the coefficient of its landscape use group.
-    """
     crop_kc = plant.get("crop_kc")
     if crop_kc is not None and not pd.isna(crop_kc):
         return float(crop_kc)
@@ -1453,11 +1430,7 @@ def estimated_landscape_kc(plant):
 
 
 def diversity_key(row):
-    """The attribute a selection should vary on.
-
-    Edible plants vary by crop group (leafy, root, fruiting, ...), so a garden
-    of one crop type is not diverse; landscape plants vary by their use.
-    """
+    """What a selection varies on: the crop group for a crop, the use otherwise."""
     crop_type = row.get("crop_type")
     if crop_type and not pd.isna(crop_type):
         return f"crop:{crop_type}"
@@ -1529,8 +1502,7 @@ def calc_water(recommended, area_sqm, et0_mm_day=None, et0_monthly=None, target_
 # ═══════════════════════════════════════════════════════════════════════════════
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-# The feedback and the cache live outside the code folder when the app runs
-# from a container, so the files survive a rebuild.
+# The feedback and the cache live outside the code folder in a container.
 FEEDBACK_FILE = os.environ.get("HASSOUNA_FEEDBACK_FILE",
                                os.path.join(APP_DIR, "hassouna_feedback.json"))
 LEGACY_FEEDBACK_FILE = os.path.join(APP_DIR, "isef_feedback.json")   # older versions' file name
@@ -2600,9 +2572,7 @@ def analyze_satellite_input(uploaded_file, soil, avg_temp, lang="ar"):
         brightness = float(np.clip(arr.mean(), 0, 1))
         dryness = float(np.clip((r.mean() + brightness - vegetation) / 2, 0, 1))
 
-    # Combine into a single suitability score (0-100). Saline and sandy soils
-    # hold little water and need more irrigation than the proxy assumes, so
-    # the penalty comes from the soil_properties table.
+    # The penalty comes from the soil_properties table.
     soil_penalty = int(soil_property(soil, "image_penalty", 6) or 0)
     suitability = round(np.clip(
         (1 - dryness) * 45 + vegetation * 25 + 72 - soil_penalty, 0, 100
@@ -3317,10 +3287,9 @@ def main():
 
         # ── Core Logic ──────────────────────────────────────────────────────
         df = get_plants_database()
-        # The plant filter decides what the design is made of, so the map, the
-        # cards, the judges and the water estimate all follow the selection.
-        # The widget itself is drawn further down, under the plant cards; its
-        # saved value is read here so the design is built from it.
+        # The filter chooses what the design is made of: the cards, the map,
+        # both judges and the water estimate follow it. The widget itself is
+        # drawn under the cards.
         options = filter_options(df, lang)
         option_keys = [key for key, _ in options]
         filter_labels = dict(options)
@@ -3389,8 +3358,7 @@ def main():
         # ── Recommended Plants ───────────────────────────────────────────────
         st.markdown(f"### {T['recommended_plants']}")
 
-        # The filter that built the design. It is drawn here, under the cards,
-        # and the design above is already the one it selects.
+        # The filter that built the design above.
         st.selectbox(
             f"🔍 {T['plant_filter']}", option_keys,
             index=option_keys.index(chosen),

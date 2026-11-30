@@ -44,11 +44,14 @@ still loads; those soils then use the neutral default rules.
 
 ## Vegetables and fruits
 
-The catalog holds the landscape plants and, next to them, **233 edible crops**:
+The catalog holds the landscape plants and, next to them, **233 edible plants**:
 143 vegetables and 90 fruit trees, chosen for what actually grows in Egypt and
-the Gulf. They are not a separate section — they are plants in the same catalog,
-so they get the same treatment: the same temperature filter, the same soil and
-water rules, the same machine-learning climate judge and the same map.
+the Gulf. `catalog/edible_plants.csv` has 225 of them; the other eight (olive,
+fig, pomegranate, carob, tamarind and the date palms) were already in the
+landscape catalog and now sit in the fruit group as well. They are not a
+separate section — they are plants in the same catalog, so they get the same
+treatment: the same temperature filter, the same soil and water rules, the
+same machine-learning climate judge and the same map.
 
 The **plant filter** on the results page is what selects them:
 

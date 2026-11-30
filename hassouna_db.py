@@ -249,7 +249,8 @@ CREATE INDEX IF NOT EXISTS idx_plants_order ON plants(sort_order);
 #   clay_like     - 1 = slow-draining clay-like soil, which raises the
 #                   sodium hazard when the irrigation water is saline
 SOIL_PROPERTIES_SEED = {
-    #  soil name (Arabic internal key): (family, salinity, drainage, image_penalty, needs_organic, clay_like)
+    # soil name (Arabic key): (family, salinity, drainage, image_penalty,
+    #                          needs_organic, clay_like)
     "طمييه نهرية":        ("alluvial",    "none",    "moderate",  6, 0, 0),
     "طمييه نيلية":       ("alluvial",    "low",     "moderate",  6, 0, 0),
     "طمييه":             ("alluvial",    "low",     "moderate",  6, 0, 0),
@@ -429,7 +430,7 @@ def _load_crop_details(conn: sqlite3.Connection) -> dict:
     return details
 
 
-# Groups of the plant filter, used when an older database has no group_ar column.
+# Groups of the plant filter, for a database without the group_ar column.
 DEFAULT_USE_GROUPS = {
     "خضروات": "vegetable",
     "فواكه": "fruit",

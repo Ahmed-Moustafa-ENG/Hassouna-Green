@@ -1,33 +1,27 @@
-"""Build the training data for the Hassouna Green ML / deep-learning judge.
+"""Download the observations and climate that train the Hassouna Green judge.
 
-What it does
-------------
-1. Verifies every scientific name in ``plant_scientific_names.csv`` against a
-   real taxonomic database (iNaturalist or GBIF).
-2. Downloads where each taxon has actually been observed growing:
-   * ``--source inat`` (default): iNaturalist observations of
-     - wild plants (research grade, which excludes planted specimens) and
-     - planted / cultivated plants whose identification other users agree with
-       (``captive=true, identifications=most_agree``). Landscape plants in
-       Egypt and the Gulf are almost all planted and irrigated, so wild records
-       alone would miss them (e.g. 0 wild vs 584 cultivated Bougainvillea
-       records in Egypt + the Gulf). Use ``--wild-only`` to leave them out.
-     Each set is sampled in eight 90x90 degree boxes so one continent cannot
-     crowd out the others.
-   * ``--source gbif``: GBIF Maps API density tiles (all records except
-     botanical-garden LIVING_SPECIMEN and fossils).
-   Only records from 1950 onwards are used.
-3. Snaps every record to the WorldClim 2.1 10-arc-minute grid (~18 km) and
-   attaches seven climate variables (temperature and rainfall normals 1970-2000).
-4. Writes a compact training set (``data/training_cells.npz``), a per-taxon
-   summary and the climate of every app location (``data/location_climate.csv``).
+Every scientific name in ``plant_scientific_names.csv`` is checked against a
+real taxonomic database, then the places each taxon has actually been recorded
+growing are downloaded: iNaturalist wild records (research grade) and planted
+records whose identification other users agree with (``captive=true,
+identifications=most_agree``). Landscape plants in Egypt and the Gulf are almost
+all planted and irrigated, so wild records alone would miss them - 0 wild
+against 584 cultivated Bougainvillea records there. ``--wild-only`` leaves the
+planted ones out, and ``--source gbif`` uses GBIF density tiles instead.
 
-Run from the project folder (needs internet; roughly 15-30 minutes):
+Records are sampled in eight 90 x 90 degree boxes, so one continent cannot
+crowd out the others, and only records from 1950 onwards are kept. Each one is
+snapped to the WorldClim 2.1 10-arc-minute grid (about 18 km) and given the
+climate normals of its cell (1970-2000). The output is a compact training set
+(``data/training_cells.npz``), a per-taxon summary and the climate of every app
+location (``data/location_climate.csv``).
+
+Run from the project folder, with internet access:
 
     python ml/build_training_data.py
 
-Downloads are cached, so an interrupted run resumes where it stopped.
-Training-only dependencies: see ``ml/requirements-train.txt``.
+Downloads are cached, so an interrupted run resumes where it stopped. The
+training-only dependencies are in ``ml/requirements-train.txt``.
 """
 from __future__ import annotations
 
