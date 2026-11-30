@@ -8,6 +8,7 @@ __pycache__
 *.tmp
 
 .streamlit/secrets.toml
+.streamlit/config.toml
 llm_cache.json
 hassouna_feedback.json
 isef_feedback.json

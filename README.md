@@ -20,8 +20,18 @@ The design is checked by three separate judges:
 ```
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m streamlit run 22_updated.py
+.venv\Scripts\python.exe -m streamlit run 22_updated.py --server.address 127.0.0.1
 ```
+
+The `--server.address 127.0.0.1` part matters: without it Streamlit answers on
+the whole network. For the same thing in one step, with the address printed:
+
+```powershell
+.\deploy\run-local.ps1
+```
+
+Nothing is uploaded and no tunnel is started. The scripts in `deploy/` that do
+make the app public are separate, and only run when you start them on purpose.
 
 ## The reference data
 
